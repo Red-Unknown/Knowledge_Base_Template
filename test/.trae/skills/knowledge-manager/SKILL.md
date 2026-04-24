@@ -20,30 +20,48 @@ description: "管理Obsidian知识库的增删改查操作。调用场景：用�
 ### 增（Create）
 
 ```
-1. 检测新增文件（见下方"新增文件检测"）
+1. 检测新增/修改文件（使用 Git 模式）
 2. 确定文件类型：raw / wiki / outputs
 3. 创建文件：`raw/文件名.md` 或 `wiki/文件名.md` 或 `outputs/文件名.md`
 4. Wiki 文件格式：以摘要开头，使用 [[双括号]] 链接相关主题
 5. 更新 wiki/index.md 添加主题条目
-6. 更新 wiki/processed.json 将新文件标记为已处理
+6. 提交变更：git add . && git commit -m "处理: 文件名"
 ```
 
-### 新增文件检测
+### 新增/修改文件检测（Git 模式）
 
 ```
-1. 读取 wiki/processed.json 获取已处理文件列表
-2. 遍历 raw/ 目录获取当前所有 raw 文件
-3. 比对两者差集，差集即为新增文件
-4. 返回新增文件列表供后续处理
+1. 使用 git status 检测未跟踪的文件（新增）
+2. 使用 git diff --name-only 检测修改的文件
+3. 结合 git log 获取提交历史，了解处理情况
 ```
 
-**processed.json 格式**：
-```json
-{
-  "processed": ["文件名1.md", "文件名2.md"],
-  "last_updated": "YYYY-MM-DD"
-}
+**常用 Git 命令**：
+
+```bash
+# 查看 raw 目录的未跟踪文件（新增）
+git status raw/
+
+# 查看 raw 目录的已修改文件
+git diff --name-only HEAD -- raw/
+
+# 查看最近一次提交后 raw 目录的所有变更
+git status --porcelain raw/
+
+# 查看 raw 文件的详细修改内容
+git diff HEAD -- raw/
+
+# 查看特定文件的提交历史
+git log --oneline -n 5 -- raw/文件名.md
 ```
+
+**检测结果分类**：
+
+| 状态 | 含义 | 处理方式 |
+|------|------|----------|
+| Untracked | 新增未跟踪 | 需要 agent 解析 |
+| Modified | 已修改 | 需要 agent 重新解析 |
+| No changes | 无变化 | 无需处理 |
 
 ### 查（Read）
 
