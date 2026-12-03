@@ -1,0 +1,15 @@
+.obsidian/workspace*
+.obsidian/cache
+.codex/
+.claude/
+.trae/
+.stfolder/
+__pycache__/
+*.py[cod]
+.codegraph/
+.worktrees/
+harness/.reviews/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
